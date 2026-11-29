@@ -38,17 +38,35 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-    </style>
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #f4f6fa;
+    }
+    /* Sidebar utama */
+    .rs-sidebar {
+        background: linear-gradient(180deg, #101d35 0%, #172943 100%);
+        border-right: 1px solid #263954;
+        box-shadow: 8px 0 30px rgba(15, 29, 53, 0.04);
+    }
+    /* Header desktop */
+    .rs-topbar {
+        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid #e8edf4;
+        box-shadow: 0 4px 18px rgba(15, 29, 53, 0.035);
+        backdrop-filter: blur(12px);
+    }
+    /* Area konten */
+    main {
+        background-color: #f4f6fa;
+    }
+</style>
     @stack('styles')
 </head>
 <body class="h-full antialiased text-slate-800" x-data="{ mobileMenuOpen: false }">
 
 <div class="min-h-full flex flex-col md:flex-row">
     <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 border-r border-slate-800 z-30">
+    <aside class="rs-sidebar hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-30">
         <div class="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
             <!-- App Brand Logo -->
             <div class="flex items-center gap-3 px-6 pb-6 border-b border-slate-800">
@@ -124,18 +142,6 @@
                         Laporan Rekap
                     </a>
                 @endif
-
-                <div class="pt-4 pb-2 px-3">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pintasan Evaluasi</p>
-                </div>
-
-                <a href="{{ url('/rute/detail/1') }}" 
-                   class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-blue-300 transition-all border border-dashed border-slate-700/60">
-                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                    </svg>
-                    URI: /rute/detail/1
-                </a>
             </div>
 
             <!-- User Status / Quick Switcher in Sidebar -->
@@ -155,17 +161,6 @@
                         </div>
                     </div>
 
-@env('local')
-                    <!-- Quick Switcher Buttons -->
-                    <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-slate-300">
-                        <span class="text-slate-400 text-[10px]">Pindah:</span>
-                        <div class="flex items-center gap-1.5">
-                            <a href="{{ route('quick.login', 1) }}" title="Login Admin" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-blue-600 text-white text-[10px] transition-colors">Admin</a>
-                            <a href="{{ route('quick.login', 2) }}" title="Login Sales Budi" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-emerald-600 text-white text-[10px] transition-colors">Budi</a>
-                            <a href="{{ route('quick.login', 3) }}" title="Login Sales Siti" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-emerald-600 text-white text-[10px] transition-colors">Siti</a>
-                        </div>
-                    </div>
-@endenv
                 </div>
             </div>
         </div>
@@ -207,35 +202,21 @@
                 <a href="{{ route('sales.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Master Sales</a>
                 <a href="{{ route('reports.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Laporan Rekap</a>
             @endif
-@env('local')
-            <div class="pt-2 border-t border-slate-800 flex items-center gap-2">
-                <span class="text-xs text-slate-400">Pindah Akun:</span>
-                <a href="{{ route('quick.login', 1) }}" class="text-xs bg-blue-600 px-2 py-1 rounded text-white font-medium">Admin</a>
-                <a href="{{ route('quick.login', 2) }}" class="text-xs bg-emerald-600 px-2 py-1 rounded text-white font-medium">Budi</a>
-                <a href="{{ route('quick.login', 3) }}" class="text-xs bg-emerald-600 px-2 py-1 rounded text-white font-medium">Siti</a>
-            </div>
-@endenv
+
         </div>
     </header>
 
     <!-- Main Content Area -->
-    <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
+    <div class="flex-1 min-w-0 md:pl-64 flex flex-col min-h-screen">
         <!-- Top App Bar for Desktop -->
-        <div class="hidden md:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-4 sticky top-0 z-20 shadow-xs">
+        <div class="rs-topbar hidden md:flex items-center justify-between px-8 py-4 sticky top-0 z-20">
             <div class="flex items-center gap-3">
-                <h2 class="text-xl font-bold text-slate-800 tracking-tight">{{ $title }}</h2>
+                <h2 class="text-xl font-bold text-slate-800 tracking-tight">
+                {{ html_entity_decode($title, ENT_QUOTES, 'UTF-8') }}
+                </h2>
             </div>
             
             <div class="flex items-center gap-4">
-@env('local')
-                <!-- Role Switcher Quick Pill -->
-                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
-                    <span class="px-2 text-slate-400">Beralih Akun:</span>
-                    <a href="{{ route('quick.login', 1) }}" class="px-2.5 py-1 rounded-lg {{ auth()->id() == 1 ? 'bg-blue-600 text-white shadow-xs' : 'hover:bg-white text-slate-700' }}">Admin</a>
-                    <a href="{{ route('quick.login', 2) }}" class="px-2.5 py-1 rounded-lg {{ auth()->id() == 2 ? 'bg-blue-600 text-white shadow-xs' : 'hover:bg-white text-slate-700' }}">Sales Budi</a>
-                    <a href="{{ route('quick.login', 3) }}" class="px-2.5 py-1 rounded-lg {{ auth()->id() == 3 ? 'bg-blue-600 text-white shadow-xs' : 'hover:bg-white text-slate-700' }}">Sales Siti</a>
-                </div>
-@endenv
 
                 @if(auth()->check())
                     <form action="{{ route('logout') }}" method="POST">
@@ -253,7 +234,7 @@
         </div>
 
         <!-- Main Page Body -->
-        <main class="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12">
+        <main class="flex-1 min-w-0 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12">
             <!-- Global Flash & Validation Alerts -->
             <x-alert />
 
@@ -263,7 +244,7 @@
 
         <!-- Footer -->
         <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} <strong>RuteSales</strong> - Sistem Pemantauan Kunjungan Sales Lapangan (Laravel 11 &amp; Blade).</p>
+            <p>&copy; {{ date('Y') }} <strong>RuteSales</strong> - Sistem Pemantauan Kunjungan Sales Lapangan.</p>
         </footer>
     </div>
 </div>

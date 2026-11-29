@@ -48,8 +48,8 @@
                 <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Email
                 </label>
-                <input type="email" name="email" id="email" value="{{ old('email', 'admin@rutesales.com') }}" required autofocus
-                       placeholder="nama@rutesales.com"
+                <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
+                       placeholder="Masukkan email"
                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
             </div>
 
@@ -57,8 +57,8 @@
                 <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Kata Sandi
                 </label>
-                <input type="password" name="password" id="password" value="{{ app()->environment('local') ? 'password' : '' }}" required
-                       placeholder="••••••••"
+                <input type="password" name="password" id="password" required
+                       placeholder="Masukkan password"
                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
             </div>
 
@@ -67,9 +67,7 @@
                     <input type="checkbox" name="remember" class="w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500">
                     <span class="text-slate-600">Ingat Saya</span>
                 </label>
-                @env('local')
-                <span class="text-slate-400">Password: <code class="text-slate-700 font-bold">password</code></span>
-                @endenv
+                
             </div>
 
             <button type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-blue-500/25 transition-all mt-2">
@@ -77,32 +75,6 @@
             </button>
         </form>
 
-@env('local')
-        <!-- Quick 1-Click Demo Login -->
-        <div class="mt-6 pt-6 border-t border-slate-100">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
-                Atau Masuk Cepat (Demo Akun Pengujian):
-            </p>
-            <div class="grid grid-cols-2 gap-2">
-                <a href="{{ route('quick.login', 1) }}" class="p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-100 hover:border-blue-200 text-center transition-colors">
-                    <span class="block text-xs font-bold text-slate-800">Admin Utama</span>
-                    <span class="block text-[10px] text-blue-600">admin@rutesales.com</span>
-                </a>
-                <a href="{{ route('quick.login', 2) }}" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-center transition-colors">
-                    <span class="block text-xs font-bold text-slate-800">Sales Budi</span>
-                    <span class="block text-[10px] text-emerald-600">budi@rutesales.com</span>
-                </a>
-                <a href="{{ route('quick.login', 3) }}" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-center transition-colors">
-                    <span class="block text-xs font-bold text-slate-800">Sales Siti</span>
-                    <span class="block text-[10px] text-emerald-600">siti@rutesales.com</span>
-                </a>
-                <a href="{{ route('quick.login', 4) }}" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-center transition-colors">
-                    <span class="block text-xs font-bold text-slate-800">Sales Fauzi</span>
-                    <span class="block text-[10px] text-emerald-600">fauzi@rutesales.com</span>
-                </a>
-            </div>
-        </div>
-@endenv
     </div>
 </div>
 
