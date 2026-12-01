@@ -1,7 +1,7 @@
-<x-layout title="Laporan Rekapitulasi Kunjungan & Omzet">
+<x-layout title="Laporan Kunjungan & Omzet">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Laporan Rekapitulasi Operasional</h1>
+            <h1 class="text-2xl font-bold text-slate-900">Ringkasan Kinerja Operasional</h1>
             <p class="text-sm text-slate-500 mt-1">Pemantauan efektivitas rute, closing transaksi, dan omzet per periode tanggal.</p>
         </div>
     </div>
@@ -21,7 +21,7 @@
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-6">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Filter Tenaga Sales</label>
                 <select name="sales_id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">Semua Sales</option>
@@ -31,7 +31,28 @@
                 </select>
             </div>
 
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Toko / Warung</label>
+                <select name="store_id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Toko</option>
+                    @foreach($allStores as $st)
+                        <option value="{{ $st->id }}" {{ $storeId == $st->id ? 'selected' : '' }}>{{ $st->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Hasil Kunjungan</label>
+                <select name="result" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Hasil</option>
+                    <option value="successful" {{ $result === 'successful' ? 'selected' : '' }}>Berhasil</option>
+                    <option value="store_closed" {{ $result === 'store_closed' ? 'selected' : '' }}>Toko tutup</option>
+                    <option value="failed" {{ $result === 'failed' ? 'selected' : '' }}>Gagal</option>
+                    <option value="pending" {{ $result === 'pending' ? 'selected' : '' }}>Belum check-in</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-4">
                 <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors">
                     Terapkan Filter
                 </button>
@@ -41,13 +62,17 @@
                 <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                     <input type="checkbox" name="flagged" value="1" {{ $flagged ? 'checked' : '' }} class="rounded border-slate-300">
                     Hanya tampilkan yang perlu ditinjau
-                    <span class="font-normal text-slate-400">(lokasi jauh, lompat urutan, atau check-in diperbarui)</span>
+                    <span class="font-normal text-slate-400">(lokasi jauh, lompat urutan, klarifikasi, atau check-in diperbarui)</span>
                 </label>
 
                 @php
-                    $pdfParams = ['start_date' => $startDate, 'end_date' => $endDate, 'sales_id' => $salesId, 'flagged' => $flagged ? 1 : null];
+                    $pdfParams = ['start_date' => $startDate, 'end_date' => $endDate, 'sales_id' => $salesId, 'store_id' => $storeId, 'result' => $result, 'flagged' => $flagged ? 1 : null];
                 @endphp
                 <div class="flex items-center gap-2">
+                    <a href="{{ route('reports.csv', array_filter($pdfParams, fn ($v) => $v !== null && $v !== '')) }}"
+                       class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition-all">
+                        Unduh CSV
+                    </a>
                     <a href="{{ route('reports.pdf', array_filter($pdfParams, fn ($v) => $v !== null && $v !== '')) }}"
                        class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition-all">
                         Unduh PDF
@@ -64,30 +89,32 @@
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Total Kunjungan Dijadwalkan</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Total Kunjungan Dijadwalkan</span>
             <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ number_format($totalVisitsInPeriod) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Kunjungan Selesai Check-in</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Kunjungan Selesai Check-in</span>
             <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ number_format($completedVisits) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Kunjungan Berhasil (Closing)</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Kunjungan Berhasil (Closing)</span>
             <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ number_format($successfulVisits) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Perlu Ditinjau</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Perlu Ditinjau</span>
             <p class="text-2xl font-extrabold {{ $flaggedVisits > 0 ? 'text-amber-600' : 'text-slate-900' }} mt-1">{{ number_format($flaggedVisits) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Total Omzet Pesanan</span>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</p>
-        </div>
-    </div>
+    <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Total Omzet Pesanan</span>
+    <p class="text-xl font-extrabold text-emerald-700 mt-1 whitespace-nowrap tracking-tight">
+        Rp {{ number_format($totalRevenue, 0, ',', '.') }}
+    </p>
+</div>
+</div>
 
     <!-- Table of Visits -->
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -135,11 +162,13 @@
                                     <span class="text-xs text-slate-400">Belum</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 font-semibold text-slate-900">
-                                @if($v->order)
-                                    <span class="text-emerald-600">Rp {{ number_format($v->order->total_amount, 0, ',', '.') }}</span>
+                            <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                                 @if($v->order)
+                                   <span class="text-emerald-600">
+                                 Rp&nbsp;{{ number_format($v->order->total_amount, 0, ',', '.') }}
+                                    </span>
                                 @else
-                                    <span class="text-slate-400">-</span>
+                                   <span class="text-slate-400">-</span>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-xs text-slate-500">
@@ -173,6 +202,9 @@
                                         @endif
                                         @if($v->skip_reason)
                                             <span title="{{ $v->skip_reason }}" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-200">Lompat urutan</span>
+                                        @endif
+                                        @if($v->clarification_requested_at)
+                                            <span title="{{ $v->clarification_note }}" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-semibold border border-amber-300">{{ $v->hasOpenClarification() ? 'Menunggu klarifikasi' : 'Klarifikasi dijawab' }}</span>
                                         @endif
                                         @if($updateCount > 0)
                                             <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold border border-blue-200">Diperbarui {{ $updateCount }}x</span>

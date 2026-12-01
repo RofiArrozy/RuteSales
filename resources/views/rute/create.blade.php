@@ -6,7 +6,7 @@
                     &larr; Kembali ke Kelola Rute
                 </a>
                 <h1 class="text-2xl font-bold text-slate-900">Buat Rute Penugasan Baru</h1>
-                <p class="text-sm text-slate-500 mt-1">Tugaskan sales untuk mengunjungi serangkaian toko mitra dalam urutan kunjungan yang terstruktur.</p>
+                <p class="text-sm text-slate-500 mt-1">Tugaskan sales untuk mengunjungi serangkaian toko mitra.</p>
             </div>
         </div>
 
@@ -86,7 +86,7 @@
                                 <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">
                                     Urutan Toko yang Harus Dikunjungi <span class="text-rose-500">*</span>
                                 </h3>
-                                <p class="text-xs text-slate-400">Atur urutan titik singgah toko (urutan 1, 2, dst). Toko tidak boleh ganda.</p>
+                                <p class="text-xs text-slate-400">Atur urutan titik singgah toko.</p>
                             </div>
                             <button type="button" @click="addStop()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

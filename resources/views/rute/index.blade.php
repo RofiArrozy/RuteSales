@@ -1,8 +1,8 @@
-<x-layout title="Kelola Rute Kunjungan">
+<x-layout title="Kelola Rute">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Kelola Rute Kunjungan Multi-Toko</h1>
-            <p class="text-sm text-slate-500 mt-1">Penyusunan agenda penugasan sales ke beberapa toko mitra dalam satu rute terurut.</p>
+            <h1 class="text-2xl font-bold text-slate-900">Daftar Rute Kunjungan</h1>
+            <p class="text-sm text-slate-500 mt-1">Atur jadwal dan kunjungan sales ke toko mitra.</p>
         </div>
         <a href="{{ route('rute.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-sm transition-all">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

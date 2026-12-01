@@ -34,7 +34,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/quick-login/{id}', [AuthController::class, 'quickLogin'])->name('quick.login');
 
 // Group Route yang Terproteksi Autentikasi
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
 
     // ==========================================
     // AREA KHUSUS ADMIN (Role: Admin)
@@ -61,11 +61,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}/edit', [SalesRouteController::class, 'edit'])->name('edit');
             Route::put('/{id}', [SalesRouteController::class, 'update'])->name('update');
             Route::delete('/{id}', [SalesRouteController::class, 'destroy'])->name('destroy');
+
+            // Admin meminta klarifikasi hasil check-in (admin tidak mengubah hasilnya)
+            Route::post('/visit/{id}/clarify', [RouteVisitController::class, 'requestClarification'])->name('clarify');
         });
 
         // Laporan Rekapitulasi Berdasarkan Periode
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
+        Route::get('/reports/csv', [ReportController::class, 'csv'])->name('reports.csv');
     });
 
     // ==========================================

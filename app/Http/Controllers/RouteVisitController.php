@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ClarifyVisitRequest;
 use App\Models\Order;
 use App\Models\RouteVisit;
 use App\Models\SalesRoute;
@@ -12,7 +13,9 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class RouteVisitController extends Controller
 {
@@ -62,14 +65,8 @@ class RouteVisitController extends Controller
     {
         $visit = RouteVisit::with(['salesRoute.sales.user', 'salesRoute.visits.store', 'store', 'order', 'photos'])->findOrFail($id);
 
-        // Otorisasi kepemilikan data (TC-16): Sales hanya boleh melihat rute miliknya
-        $user = Auth::user();
-        if ($user && $user->isSales()) {
-            $salesOwnerUserId = $visit->salesRoute->sales->user_id ?? null;
-            if ($salesOwnerUserId !== $user->id) {
-                abort(403, 'Akses ditolak. Anda tidak berhak melihat atau mengakses kunjungan sales lain.');
-            }
-        }
+        // Otorisasi kepemilikan data (TC-16): lihat RouteVisitPolicy::view
+        Gate::authorize('view', $visit);
 
         return view('route-visits.show', compact('visit'));
     }
@@ -81,20 +78,18 @@ class RouteVisitController extends Controller
     {
         $visit = RouteVisit::with(['salesRoute.sales', 'store', 'order', 'photos'])->findOrFail($id);
 
-        // Otorisasi kepemilikan data (TC-16)
+        // Otorisasi (TC-16): hanya sales pemilik kunjungan. Admin hanya memantau dan dapat meminta
+        // klarifikasi (lihat requestClarification()). Aturannya ada di RouteVisitPolicy::checkin.
+        Gate::authorize('checkin', $visit);
         $user = Auth::user();
-        if ($user && $user->isSales()) {
-            $salesOwnerUserId = $visit->salesRoute->sales->user_id ?? null;
-            if ($salesOwnerUserId !== $user->id) {
-                abort(403, 'Akses ditolak. Anda tidak berwenang mencatat check-in pada kunjungan sales lain.');
-            }
-        }
 
-        $isSales = $user && $user->isSales();
+        $isSales = true;
         $wasCheckedIn = $visit->isCheckedIn();
+        $answeringClarification = $visit->hasOpenClarification();
 
-        // Aturan tanggal: sales hanya boleh check-in pada tanggal rute (admin boleh mengoreksi kapan saja)
-        if ($isSales && $visit->salesRoute->route_date->toDateString() !== Carbon::now()->toDateString()) {
+        // Aturan tanggal: sales hanya boleh check-in pada tanggal rute.
+        // Pengecualian: menjawab permintaan klarifikasi admin boleh dilakukan di hari lain.
+        if (!$answeringClarification && $visit->salesRoute->route_date->toDateString() !== Carbon::now()->toDateString()) {
             return back()->withErrors([
                 'checkin' => 'Check-in hanya dapat dilakukan pada tanggal rute (' . $visit->salesRoute->route_date->translatedFormat('d F Y') . ').',
             ])->withInput();
@@ -129,23 +124,34 @@ class RouteVisitController extends Controller
             $rules['failure_reason'] = ['required', 'string', 'min:3', 'max:500'];
         } else {
             // Jika berhasil dan membuat pesanan, nominal harus valid dan >= 0 (TC-19)
-            $rules['total_amount'] = ['nullable', 'numeric', 'min:0'];
-            $rules['order_number'] = ['nullable', 'string', 'max:100'];
+            $rules['total_amount'] = ['nullable', 'numeric', 'min:0', 'max:9999999999999'];
+            $rules['order_number'] = [
+                'nullable', 'string', 'max:100',
+                Rule::unique('orders', 'order_number')->ignore($visit->order?->id),
+            ];
         }
 
         if ($requiresSkipReason) {
             $rules['skip_reason'] = ['required', 'string', 'min:3', 'max:500'];
         }
 
+        if ($answeringClarification) {
+            $rules['clarification_response'] = ['required', 'string', 'min:3', 'max:500'];
+        }
+
         $messages = [
             'skip_reason.required' => 'Anda melewati toko dengan urutan lebih awal. Alasan melompat urutan wajib diisi.',
             'skip_reason.min' => 'Alasan melompat urutan minimal 3 karakter.',
+            'clarification_response.required' => 'Admin meminta klarifikasi. Tulis jawaban Anda terlebih dahulu.',
+            'clarification_response.min' => 'Jawaban klarifikasi minimal 3 karakter.',
             'result.required' => 'Hasil kunjungan wajib dipilih.',
             'result.in' => 'Hasil kunjungan harus berupa successful, store_closed, atau failed.',
             'failure_reason.required' => 'Alasan wajib diisi jika kunjungan gagal atau toko tutup.',
             'failure_reason.min' => 'Alasan minimal 3 karakter.',
             'total_amount.numeric' => 'Nilai pesanan harus berupa angka yang valid.',
             'total_amount.min' => 'Nilai pesanan tidak boleh bernilai negatif.',
+            'total_amount.max' => 'Nilai pesanan terlalu besar.',
+            'order_number.unique' => 'Nomor pesanan sudah dipakai kunjungan lain.',
             'photos.max' => 'Maksimal 3 foto bukti per kunjungan.',
             'photos.*.image' => 'Bukti harus berupa file gambar.',
             'photos.*.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
@@ -196,7 +202,10 @@ class RouteVisitController extends Controller
             'checked_in_at' => $visit->checked_in_at ?? Carbon::now(),
             'notes' => $validated['notes'] ?? null,
             'failure_reason' => in_array($validated['result'], ['store_closed', 'failed']) ? $validated['failure_reason'] : null,
-        ], $gpsAttrs, $requiresSkipReason ? ['skip_reason' => $validated['skip_reason']] : []);
+        ], $gpsAttrs, $requiresSkipReason ? ['skip_reason' => $validated['skip_reason']] : [], $answeringClarification ? [
+            'clarification_response' => $validated['clarification_response'],
+            'clarification_answered_at' => Carbon::now(),
+        ] : []);
 
         // Kondisi sebelum perubahan, untuk riwayat audit
         $before = [
@@ -213,7 +222,7 @@ class RouteVisitController extends Controller
                 $storedPaths[] = $file->store("visit-photos/{$visit->id}", 'local');
             }
 
-        DB::transaction(function () use ($visit, $request, $validated, $storedPaths, $photosToRemove, $visitAttrs, $before, $wasCheckedIn, $user) {
+        DB::transaction(function () use ($visit, $request, $validated, $storedPaths, $photosToRemove, $visitAttrs, $before, $wasCheckedIn, $user, $answeringClarification) {
             foreach ($storedPaths as $path) {
                 VisitPhoto::create(['route_visit_id' => $visit->id, 'path' => $path]);
             }
@@ -228,7 +237,7 @@ class RouteVisitController extends Controller
             if ($validated['result'] === 'successful') {
                 $amount = (float) $request->input('total_amount', 0);
                 if ($amount >= 0) {
-                    $orderNumber = $request->input('order_number') ?: ('ORD-' . date('Ymd') . '-' . sprintf('%04d', $visit->id));
+                    $orderNumber = $request->input('order_number') ?: ($visit->order?->order_number ?? 'ORD-' . date('Ymd') . '-' . sprintf('%04d', $visit->id));
                     Order::updateOrCreate(
                         ['route_visit_id' => $visit->id],
                         [
@@ -278,6 +287,15 @@ class RouteVisitController extends Controller
                 ]);
             }
 
+            if ($answeringClarification) {
+                VisitAuditLog::create([
+                    'route_visit_id' => $visit->id,
+                    'user_id' => $user?->id,
+                    'action' => 'clarification_answered',
+                    'payload' => ['response' => $validated['clarification_response']],
+                ]);
+            }
+
             // Evaluasi status rute induk (planned -> in_progress / completed)
             $route = $visit->salesRoute;
             $allVisitsCount = $route->visits()->count();
@@ -306,12 +324,47 @@ class RouteVisitController extends Controller
             $message .= ' Nilai pesanan: Rp ' . number_format($visit->order->total_amount, 0, ',', '.');
         }
 
-        // Redirect sesuai konteks (sales ke halaman kunjungan, atau rute detail)
-        if (Auth::user() && Auth::user()->isSales()) {
-            return redirect()->route('my-visits.index')->with('success', $message);
+        return redirect()->route('my-visits.index')->with('success', $message);
+    }
+
+    /**
+     * Admin meminta klarifikasi atas hasil check-in. Admin tidak mengubah hasilnya;
+     * sales yang menjawab (dan memperbaiki bila perlu), seluruhnya tercatat di riwayat audit.
+     */
+    public function requestClarification(ClarifyVisitRequest $request, $id)
+    {
+        $visit = RouteVisit::with('salesRoute')->findOrFail($id);
+        Gate::authorize('requestClarification', $visit);
+
+        $data = $request->validated();
+
+        if (!$visit->isCheckedIn()) {
+            return back()->with('error', 'Klarifikasi hanya dapat diminta untuk kunjungan yang sudah di-check-in sales.');
         }
 
-        return redirect()->route('rute.detail', $visit->sales_route_id)->with('success', $message);
+        if ($visit->hasOpenClarification()) {
+            return back()->with('error', 'Masih ada permintaan klarifikasi yang belum dijawab sales untuk kunjungan ini.');
+        }
+
+        DB::transaction(function () use ($visit, $data) {
+            $visit->update([
+                'clarification_note' => $data['clarification_note'],
+                'clarification_requested_at' => Carbon::now(),
+                'clarification_requested_by' => Auth::id(),
+                'clarification_response' => null,
+                'clarification_answered_at' => null,
+            ]);
+
+            VisitAuditLog::create([
+                'route_visit_id' => $visit->id,
+                'user_id' => Auth::id(),
+                'action' => 'clarification_requested',
+                'payload' => ['note' => $data['clarification_note']],
+            ]);
+        });
+
+        return redirect()->route('rute.detail', $visit->sales_route_id)
+            ->with('success', 'Permintaan klarifikasi dikirim ke sales. Hasil check-in tidak diubah.');
     }
 
     /**
@@ -321,13 +374,7 @@ class RouteVisitController extends Controller
     {
         $photo = VisitPhoto::with('routeVisit.salesRoute.sales')->findOrFail($id);
 
-        $user = Auth::user();
-        if ($user && $user->isSales()) {
-            $ownerUserId = $photo->routeVisit->salesRoute->sales->user_id ?? null;
-            if ($ownerUserId !== $user->id) {
-                abort(403, 'Akses ditolak. Anda tidak berhak melihat foto kunjungan sales lain.');
-            }
-        }
+        Gate::authorize('view', $photo);
 
         abort_unless(Storage::disk('local')->exists($photo->path), 404);
 
