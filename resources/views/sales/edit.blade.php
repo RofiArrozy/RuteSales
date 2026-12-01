@@ -1,4 +1,4 @@
-<x-layout title="Edit Pengguna: {{ $user->name }}">
+<x-layout :title="'Edit Pengguna: ' . $user->name">
     <div class="max-w-2xl mx-auto">
         <div class="mb-6 flex items-center justify-between">
             <div>

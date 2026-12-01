@@ -1,4 +1,4 @@
-<x-layout title="Check-in Kunjungan: {{ $visit->store->name ?? 'Toko' }}">
+<x-layout :title="'Check-in Kunjungan: ' . ($visit->store->name ?? 'Toko')">
     <div class="max-w-3xl mx-auto">
         <div class="mb-6">
             <a href="{{ route('my-visits.index') }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 mb-2">

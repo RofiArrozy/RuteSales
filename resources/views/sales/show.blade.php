@@ -1,4 +1,4 @@
-<x-layout title="Profil Pengguna: {{ $user->name }}">
+<x-layout :title="'Profil Pengguna: ' . $user->name">
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <a href="{{ route('sales.index') }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 mb-2">

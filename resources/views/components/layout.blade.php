@@ -212,7 +212,7 @@
         <div class="rs-topbar hidden md:flex items-center justify-between px-8 py-4 sticky top-0 z-20">
             <div class="flex items-center gap-3">
                 <h2 class="text-xl font-bold text-slate-800 tracking-tight">
-                {{ html_entity_decode($title, ENT_QUOTES, 'UTF-8') }}
+                {{ $title }}
                 </h2>
             </div>
             
