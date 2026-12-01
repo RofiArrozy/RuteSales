@@ -15,6 +15,9 @@
     <!-- Filter & Search Bar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs mb-6">
         <form method="GET" action="{{ route('stores.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            @if($view === 'map')
+                <input type="hidden" name="view" value="map">
+            @endif
             <div class="sm:col-span-6">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama toko, pemilik, telepon, atau alamat..." 
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
@@ -45,6 +48,28 @@
         </form>
     </div>
 
+    <!-- Pilihan tampilan: Tabel / Peta (filter tetap berlaku) -->
+    @php
+        $baseQuery = request()->except(['view', 'page']);
+    @endphp
+    <div class="flex justify-end mb-4">
+        <div class="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-xs text-xs font-semibold" role="tablist" aria-label="Tampilan data toko">
+            <a href="{{ route('stores.index', $baseQuery) }}" role="tab" aria-selected="{{ $view === 'table' ? 'true' : 'false' }}"
+               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-colors {{ $view === 'table' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 6h18M3 18h18"/></svg>
+                Tabel
+            </a>
+            <a href="{{ route('stores.index', array_merge($baseQuery, ['view' => 'map'])) }}" role="tab" aria-selected="{{ $view === 'map' ? 'true' : 'false' }}"
+               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-colors {{ $view === 'map' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                Peta
+            </a>
+        </div>
+    </div>
+
+    @if($view === 'map')
+        <x-stores-map :stores="$mapStores" />
+    @else
     <!-- Stores Table -->
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
@@ -113,5 +138,6 @@
             </div>
         @endif
     </div>
+    @endif
 </x-layout>
 

@@ -33,14 +33,27 @@ class StoreController extends Controller
             $query->where('status', $status);
         }
 
+        $areas = Store::whereNotNull('area')->distinct()->pluck('area');
+
+        // Tampilan peta: semua toko yang lolos filter (tanpa halaman), hanya kolom yang dibutuhkan peta.
+        if ($request->input('view') === 'map') {
+            $mapStores = $query->withCount('routeVisits')
+                ->orderBy('name')
+                ->get(['id', 'name', 'owner_name', 'address', 'area', 'status', 'latitude', 'longitude']);
+
+            return view('stores.index', [
+                'view' => 'map',
+                'areas' => $areas,
+                'mapStores' => $mapStores,
+            ]);
+        }
+
         $stores = $query->withCount('routeVisits')
             ->orderBy('id', 'desc')
             ->paginate(10)
             ->withQueryString();
 
-        $areas = Store::whereNotNull('area')->distinct()->pluck('area');
-
-        return view('stores.index', compact('stores', 'areas'));
+        return view('stores.index', ['view' => 'table', 'stores' => $stores, 'areas' => $areas]);
     }
 
     /**
