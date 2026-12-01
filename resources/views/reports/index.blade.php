@@ -1,7 +1,7 @@
-<x-layout title="Laporan Rekapitulasi Kunjungan & Omzet">
+<x-layout title="Laporan Kunjungan & Omzet">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Laporan Rekapitulasi Operasional</h1>
+            <h1 class="text-2xl font-bold text-slate-900">Ringkasan Kinerja Operasional</h1>
             <p class="text-sm text-slate-500 mt-1">Pemantauan efektivitas rute, closing transaksi, dan omzet per periode tanggal.</p>
         </div>
     </div>
@@ -89,30 +89,32 @@
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Total Kunjungan Dijadwalkan</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Total Kunjungan Dijadwalkan</span>
             <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ number_format($totalVisitsInPeriod) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Kunjungan Selesai Check-in</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Kunjungan Selesai Check-in</span>
             <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ number_format($completedVisits) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Kunjungan Berhasil (Closing)</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Kunjungan Berhasil (Closing)</span>
             <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ number_format($successfulVisits) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Perlu Ditinjau</span>
+            <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Perlu Ditinjau</span>
             <p class="text-2xl font-extrabold {{ $flaggedVisits > 0 ? 'text-amber-600' : 'text-slate-900' }} mt-1">{{ number_format($flaggedVisits) }}</p>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-            <span class="text-xs font-medium text-slate-400">Total Omzet Pesanan</span>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</p>
-        </div>
-    </div>
+    <span class="block text-sm font-medium text-slate-400 min-h-[48px]">Total Omzet Pesanan</span>
+    <p class="text-xl font-extrabold text-emerald-700 mt-1 whitespace-nowrap tracking-tight">
+        Rp {{ number_format($totalRevenue, 0, ',', '.') }}
+    </p>
+</div>
+</div>
 
     <!-- Table of Visits -->
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -160,11 +162,13 @@
                                     <span class="text-xs text-slate-400">Belum</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 font-semibold text-slate-900">
-                                @if($v->order)
-                                    <span class="text-emerald-600">Rp {{ number_format($v->order->total_amount, 0, ',', '.') }}</span>
+                            <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                                 @if($v->order)
+                                   <span class="text-emerald-600">
+                                 Rp&nbsp;{{ number_format($v->order->total_amount, 0, ',', '.') }}
+                                    </span>
                                 @else
-                                    <span class="text-slate-400">-</span>
+                                   <span class="text-slate-400">-</span>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-xs text-slate-500">

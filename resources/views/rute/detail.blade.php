@@ -2,14 +2,14 @@
     $r = $route ?? ($visit instanceof \App\Models\SalesRoute ? $visit : $visit->salesRoute);
 @endphp
 
-<x-layout title="Detail Rute: {{ $r->name }}">
+<x-layout title="Detail Rute">
     <!-- Top Breadcrumb & Status -->
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-2">
                 <a href="{{ route('rute.index') }}" class="text-blue-600 hover:text-blue-800">&larr; Kelola Rute</a>
                 <span>/</span>
-                <span class="text-slate-600 font-mono bg-slate-100 px-2 py-0.5 rounded">URI Dinamis: /rute/detail/{{ $r->id }}</span>
+                <span class="text-slate-600 font-mono bg-slate-100 px-2 py-0.5 rounded"> {{ $r->id }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ $r->name }}</h1>
