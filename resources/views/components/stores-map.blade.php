@@ -65,10 +65,7 @@
                 }[c]));
 
                 const map = L.map(el, { scrollWheelZoom: false });
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                }).addTo(map);
+                window.rsTileLayer(map);
 
                 const latlngs = [];
                 points.forEach((p) => {
