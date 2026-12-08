@@ -62,10 +62,7 @@
 
             const map = L.map('store-map', { scrollWheelZoom: false })
                 .setView(hasStart ? [startLat, startLng] : [-2.5, 118], hasStart ? 16 : 5);
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            }).addTo(map);
+            window.rsTileLayer(map);
             window.rsStoreMap = map;
 
             function writeInputs(lat, lng) {
