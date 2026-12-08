@@ -1,0 +1,13 @@
+{
+  "name": "RuteSales (demo)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "RuteSales", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postAttachCommand": "bash .devcontainer/start.sh",
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/CARA_PAKAI.md"] }
+  }
+}
